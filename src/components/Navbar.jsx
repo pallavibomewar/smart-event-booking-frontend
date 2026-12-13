@@ -1,9 +1,10 @@
 
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
 function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const token = localStorage.getItem("token");
@@ -16,9 +17,16 @@ function Navbar() {
     user = null;
   }
 
-  const closeMenu = () => {
-    setMenuOpen(false);
-  };
+  // Hide public navbar on role-based layouts
+  if (
+    location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/organizer") ||
+    location.pathname.startsWith("/user")
+  ) {
+    return null;
+  }
+
+  const closeMenu = () => setMenuOpen(false);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -27,20 +35,15 @@ function Navbar() {
     navigate("/login");
   };
 
-  const getInitial = () => {
-    return user?.name?.trim()?.charAt(0)?.toUpperCase() || "U";
-  };
+  const getInitial = () =>
+    user?.name?.trim()?.charAt(0)?.toUpperCase() || "U";
 
   return (
     <header className="professional-navbar">
       <div className="navbar-container">
 
         {/* Brand */}
-        <NavLink
-          to="/events"
-          className="professional-brand"
-          onClick={closeMenu}
-        >
+        <NavLink to="/user/events" className="professional-brand" onClick={closeMenu}>
           <span className="professional-brand-icon">
             <svg
               viewBox="0 0 24 24"
@@ -62,29 +65,26 @@ function Navbar() {
           </span>
         </NavLink>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Menu */}
         <button
           className={`professional-menu-toggle ${menuOpen ? "is-open" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}
         >
-          <span></span>
-          <span></span>
-          <span></span>
+          <span />
+          <span />
+          <span />
         </button>
 
         {/* Navigation */}
-        <nav
-          className={`professional-nav-links ${menuOpen ? "menu-open" : ""}`}
-        >
+        <nav className={`professional-nav-links ${menuOpen ? "menu-open" : ""}`}>
+
           <NavLink
-            to="/events"
+            to="/user/events"
             onClick={closeMenu}
             className={({ isActive }) =>
-              isActive
-                ? "professional-nav-link active"
-                : "professional-nav-link"
+              `professional-nav-link ${isActive ? "active" : ""}`
             }
           >
             Events
@@ -92,19 +92,16 @@ function Navbar() {
 
           {token && (
             <NavLink
-              to="/my-bookings"
+              to="/user/my-bookings"
               onClick={closeMenu}
               className={({ isActive }) =>
-                isActive
-                  ? "professional-nav-link active"
-                  : "professional-nav-link"
+                `professional-nav-link ${isActive ? "active" : ""}`
               }
             >
               My Bookings
             </NavLink>
           )}
 
-          {/* Authentication Actions */}
           {token ? (
             <div className="professional-user-area">
               <div className="professional-user-profile">
@@ -124,7 +121,6 @@ function Navbar() {
                 className="professional-logout-button"
                 onClick={handleLogout}
               >
-                <span>↪</span>
                 Logout
               </button>
             </div>
@@ -143,11 +139,11 @@ function Navbar() {
                 onClick={closeMenu}
                 className="professional-register-link"
               >
-                Get Started
-                <span>→</span>
+                Get Started →
               </NavLink>
             </div>
           )}
+
         </nav>
       </div>
     </header>

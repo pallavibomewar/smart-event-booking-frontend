@@ -12,7 +12,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t smart-event-frontend:latest .'
+                sh 'docker build -t smart-event-frontend-test:latest .'
             }
         }
 
@@ -32,18 +32,18 @@ pipeline {
                         chmod 700 ~/.ssh
                         ssh-keyscan -H 3.25.167.53 >> ~/.ssh/known_hosts
 
-                        docker save smart-event-frontend:latest | gzip | \
+                        docker save smart-event-frontend-test:latest | gzip | \
                         ssh -i "$SSH_KEY" "$SSH_USER@3.25.167.53" \
                         'gunzip | sudo docker load'
 
                         ssh -i "$SSH_KEY" "$SSH_USER@3.25.167.53" '
-                            sudo docker rm -f event-frontend || true
+                            sudo docker rm -f event-frontend-test || true
                             sudo docker run -d \
-                              --name event-frontend \
+                              --name event-frontend-test \
                               --restart unless-stopped \
                               --add-host=host.docker.internal:host-gateway \
-                              -p 8081:80 \
-                              smart-event-frontend:latest
+                              -p 8082:80 \
+                              smart-event-frontend-test:latest
                         '
                     '''
                 }

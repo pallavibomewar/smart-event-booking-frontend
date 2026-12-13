@@ -88,7 +88,7 @@ function EventDetails() {
       <div className="event-not-found">
         <h2>Event unavailable</h2>
         <p>{error || "We couldn't find this event."}</p>
-        <Link to="/events" className="professional-back-link">
+        <Link to="/user/events" className="professional-back-link">
           ← Explore Events
         </Link>
       </div>
@@ -100,14 +100,13 @@ function EventDetails() {
       <div className="event-page-container">
 
         <div className="event-breadcrumb">
-          <Link to="/events">Events</Link>
+          <Link to="/user/events">Events</Link>
           <span>/</span>
           <span>Event Details</span>
         </div>
 
         <div className="event-layout">
 
-          {/* LEFT: EVENT INFORMATION */}
           <section className="event-main-content">
 
             <div className="event-hero">
@@ -128,6 +127,7 @@ function EventDetails() {
                   <span className="event-eyebrow">ABOUT THE EVENT</span>
                   <h2>Event Overview</h2>
                 </div>
+
                 <span className={`event-availability ${soldOut ? "unavailable" : ""}`}>
                   <span className="availability-dot"></span>
                   {soldOut ? "Sold Out" : "Tickets Available"}
@@ -174,7 +174,6 @@ function EventDetails() {
                 </div>
 
               </div>
-
             </div>
 
             <div className="event-help-card">
@@ -187,7 +186,6 @@ function EventDetails() {
 
           </section>
 
-          {/* RIGHT: BOOKING CARD */}
           <aside className="event-booking-sidebar">
 
             <div className="professional-booking-card">
@@ -261,10 +259,12 @@ function EventDetails() {
                       <span>Ticket price</span>
                       <span>₹{price.toLocaleString("en-IN")}</span>
                     </div>
+
                     <div>
                       <span>Quantity</span>
                       <span>× {Number.isFinite(quantity) ? quantity : 0}</span>
                     </div>
+
                     <div className="booking-grand-total">
                       <strong>Total Amount</strong>
                       <strong>₹{total.toLocaleString("en-IN")}</strong>
@@ -305,14 +305,14 @@ function EventDetails() {
 
               <button
                 className="view-bookings-link"
-                onClick={() => navigate("/my-bookings")}
+                onClick={() => navigate("/user/my-bookings")}
               >
                 View My Bookings
               </button>
 
             </div>
 
-            <Link to="/events" className="professional-back-link">
+            <Link to="/user/events" className="professional-back-link">
               ← Back to all events
             </Link>
 
