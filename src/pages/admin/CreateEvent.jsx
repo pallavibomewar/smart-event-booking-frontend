@@ -5,12 +5,13 @@ import api from "../../services/api";
 
 function CreateEvent() {
   const navigate = useNavigate();
-const user = JSON.parse(localStorage.getItem("user") || "null");
+  const user = JSON.parse(localStorage.getItem("user") || "null");
 
-const eventsPath =
-  user?.role === "Organizer"
-    ? "/organizer/my-events"
-    : "/admin/events";
+  const eventsPath =
+    user?.role === "Organizer"
+      ? "/organizer/my-events"
+      : "/admin/events";
+
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -55,12 +56,18 @@ const eventsPath =
 
       await api.post("/events", payload);
 
-navigate(eventsPath, {
-  state: { message: "Event created successfully." },
-});
+      navigate(eventsPath, {
+        state: { message: "Event created successfully." },
+      });
     } catch (err) {
+      const details = err.response?.data?.errors;
+
       setError(
-        err.response?.data?.message || "Unable to create event."
+        details?.length
+          ? details
+              .map((item) => `${item.field}: ${item.message}`)
+              .join(", ")
+          : err.response?.data?.message || "Unable to create event."
       );
     } finally {
       setLoading(false);
@@ -76,9 +83,9 @@ navigate(eventsPath, {
           <p>Set up your event by providing the information below.</p>
         </div>
 
-<Link to={eventsPath} className="create-event-back">
-  ← Back to Events
-</Link>
+        <Link to={eventsPath} className="create-event-back">
+          ← Back to Events
+        </Link>
       </div>
 
       {error && (
@@ -231,9 +238,10 @@ navigate(eventsPath, {
           <p>Fields marked with * are required.</p>
 
           <div className="event-form-actions">
-<Link to={eventsPath} className="event-cancel-button">
-  Cancel
-</Link>
+            <Link to={eventsPath} className="event-cancel-button">
+              Cancel
+            </Link>
+
             <button
               type="submit"
               className="event-submit-button"
@@ -249,3 +257,8 @@ navigate(eventsPath, {
 }
 
 export default CreateEvent;
+
+    
+
+
+         
